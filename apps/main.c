@@ -66,6 +66,7 @@
 #include "tagcache.h"
 #include "tagtree.h"
 #endif
+#include "podcasts.h"
 #include "lang.h"
 #include "string.h"
 #include "splash.h"
@@ -465,6 +466,7 @@ static void init(void)
 #ifdef HAVE_TAGCACHE
     init_tagcache();
 #endif
+    podcasts_init();
     tree_mem_init();
     filetype_init();
     playlist_init();
@@ -767,6 +769,7 @@ static void init(void)
     init_tagcache();
     CHART("<init_tagcache");
 #endif
+    podcasts_init();
 
 #ifdef HAVE_EEPROM_SETTINGS
     if (firmware_settings.initialized)

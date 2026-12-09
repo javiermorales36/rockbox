@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 #include "string-extra.h"
 #include "panic.h"
 
@@ -45,6 +46,7 @@
 #include "screens.h"
 #include "keyboard.h"
 #include "bookmark.h"
+#include "podcasts.h"
 #include "onplay.h"
 #include "core_alloc.h"
 #include "power.h"
@@ -151,6 +153,7 @@ static const char* tree_get_filename(int selected_item, void *data,
 {
     struct tree_context * local_tc=(struct tree_context *)data;
     char *name;
+    const char *filename;
     int attr=0;
 #ifdef HAVE_TAGCACHE
     bool id3db = *(local_tc->dirfilter) == SHOW_ID3DB;
@@ -164,12 +167,34 @@ static const char* tree_get_filename(int selected_item, void *data,
     {
         struct entry *entry = get_valid_entry(__func__, local_tc, selected_item);
         name = entry->name;
+        filename = entry->name;
         attr = entry->attr;
     }
 
     if(ext_stripit((attr & ATTR_DIRECTORY), attr, *(local_tc->dirfilter)))
     {
-        return(strip_extension(buffer, buffer_len, name));
+        name = strip_extension(buffer, buffer_len, name);
+    }
+
+    if (!(attr & ATTR_DIRECTORY) && name)
+    {
+        char fullpath[MAX_PATH];
+        ft_assemble_path(fullpath, sizeof(fullpath), local_tc->currdir, filename);
+        if (podcasts_is_podcast_file(fullpath))
+        {
+            enum podcast_status status = podcasts_get_status(fullpath);
+            if (status != PODCAST_STATUS_PLAYED)
+            {
+                size_t name_len = strlen(name);
+                if (name_len + 3 <= buffer_len)
+                {
+                    memmove(buffer + 2, name, name_len + 1);
+                    buffer[0] = status == PODCAST_STATUS_PARTIAL ? 'o' : '.';
+                    buffer[1] = ' ';
+                    return buffer;
+                }
+            }
+        }
     }
     return(name);
 }
