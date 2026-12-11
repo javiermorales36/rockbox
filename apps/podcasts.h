@@ -33,6 +33,7 @@ bool podcasts_is_played(const char* path);
 
 /* Mark a podcast file as played or unplayed */
 void podcasts_set_played(const char* path, bool played);
+bool podcasts_clear_resume(const char* path);
 
 /* Initialize the podcasts module (load state from disk) */
 void podcasts_init(void);

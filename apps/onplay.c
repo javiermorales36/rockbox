@@ -45,6 +45,7 @@
 #include "open_plugin.h"
 #include "plugin.h"
 #include "bookmark.h"
+#include "podcasts.h"
 #include "action.h"
 #include "splash.h"
 #include "yesno.h"
@@ -168,6 +169,62 @@ static int bookmark_menu_callback(int action,
     }
     else if (action == ACTION_EXIT_MENUITEM)
         settings_save();
+
+    return action;
+}
+
+static int podcast_mark_played(void)
+{
+    if (!selected_file.path)
+        return 0;
+
+    podcasts_set_played(selected_file.path, true);
+    onplay_result = ONPLAY_RELOAD_DIR;
+    return 1;
+}
+
+static int podcast_mark_unplayed(void)
+{
+    if (!selected_file.path)
+        return 0;
+
+    podcasts_set_played(selected_file.path, false);
+    onplay_result = ONPLAY_RELOAD_DIR;
+    return 1;
+}
+
+static int podcast_status_menu_callback(int action,
+                                        const struct menu_item_ex *this_item,
+                                        struct gui_synclist *this_list);
+
+MENUITEM_FUNCTION(podcast_mark_played_item, MENU_FUNC_CHECK_RETVAL,
+                  ID2P(LANG_PODCAST_MARK_PLAYED),
+                  podcast_mark_played, podcast_status_menu_callback,
+                  Icon_NOICON);
+MENUITEM_FUNCTION(podcast_mark_unplayed_item, MENU_FUNC_CHECK_RETVAL,
+                  ID2P(LANG_PODCAST_MARK_UNPLAYED),
+                  podcast_mark_unplayed, podcast_status_menu_callback,
+                  Icon_NOICON);
+
+static int podcast_status_menu_callback(int action,
+                                        const struct menu_item_ex *this_item,
+                                        struct gui_synclist *this_list)
+{
+    (void)this_list;
+
+    if (action == ACTION_REQUEST_MENUITEM)
+    {
+        if (!selected_file.path || (selected_file.attr & ATTR_DIRECTORY) ||
+            !podcasts_is_podcast_file(selected_file.path))
+            return ACTION_EXIT_MENUITEM;
+
+        enum podcast_status status = podcasts_get_status(selected_file.path);
+        if ((this_item == &podcast_mark_played_item &&
+             status == PODCAST_STATUS_PLAYED) ||
+            (this_item == &podcast_mark_unplayed_item &&
+             status != PODCAST_STATUS_PLAYED))
+            return ACTION_EXIT_MENUITEM;
+    }
 
     return action;
 }
@@ -1260,6 +1317,7 @@ MAKE_ONPLAYMENU( wps_onplay_menu, ID2P(LANG_ONPLAY_MENU_TITLE),
 #ifdef HAVE_TAGCACHE
            &rating_item,
 #endif
+           &podcast_mark_played_item, &podcast_mark_unplayed_item,
            &bookmark_menu,
            &view_cue_item,
 #ifndef HAVE_HOTKEY
@@ -1299,6 +1357,7 @@ MAKE_ONPLAYMENU( tree_onplay_menu, ID2P(LANG_ONPLAY_MENU_TITLE),
            &rename_file_item, &clipboard_cut_item, &clipboard_copy_item,
            &clipboard_paste_item, &delete_file_item, &delete_dir_item,
            &list_viewers_item, &create_dir_item, &properties_item, &track_info_item,
+           &podcast_mark_played_item, &podcast_mark_unplayed_item,
            &reveal_item,
 #ifdef HAVE_TAGCACHE
            &pictureflow_item,

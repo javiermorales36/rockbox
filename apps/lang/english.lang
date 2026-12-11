@@ -17313,3 +17313,31 @@
     *: "Equalizer optimizer"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_PODCAST_MARK_PLAYED
+  desc: Podcast context menu
+  user: core
+  <source>
+    *: "Mark podcast as listened"
+  </source>
+  <dest>
+    *: "Mark podcast as listened"
+  </dest>
+  <voice>
+    *: "Mark podcast as listened"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PODCAST_MARK_UNPLAYED
+  desc: Podcast context menu
+  user: core
+  <source>
+    *: "Mark podcast as unplayed"
+  </source>
+  <dest>
+    *: "Mark podcast as unplayed"
+  </dest>
+  <voice>
+    *: "Mark podcast as unplayed"
+  </voice>
+</phrase>

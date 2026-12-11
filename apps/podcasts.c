@@ -230,6 +230,22 @@ static bool set_podcast_progress(const char *path, enum podcast_status status,
            old_offset != entry->resume_offset;
 }
 
+bool podcasts_clear_resume(const char *path)
+{
+    int index = find_podcast_entry(path);
+    if (index < 0)
+        return false;
+
+    struct podcast_entry *entry = &podcast_entries[index];
+    if (entry->resume_elapsed == 0 && entry->resume_offset == 0)
+        return false;
+
+    entry->resume_elapsed = 0;
+    entry->resume_offset = 0;
+    podcasts_save();
+    return true;
+}
+
 enum podcast_status podcasts_get_status(const char* path)
 {
     if (!path)
@@ -275,7 +291,7 @@ static void podcasts_discard_line(int fd)
     {
         len = read_line(fd, discard, sizeof(discard));
     }
-    while (len == (int)sizeof(discard) - 1);
+    while (strlen(discard) == sizeof(discard) - 1 && len > 0);
 }
 
 static bool podcasts_read_resume_fields(char *text, unsigned long *elapsed,
@@ -330,6 +346,12 @@ static void podcasts_track_finish_event(unsigned short id, void *ev_data)
     
     if (!id3 || !id3->path[0] || !podcasts_is_podcast_file(id3->path))
         return;
+
+    if (te->flags & TEF_REWIND)
+    {
+        podcasts_clear_resume(id3->path);
+        return;
+    }
 
     bool auto_skip = te->flags & TEF_AUTO_SKIP;
     enum podcast_status status;
