@@ -1,0 +1,6 @@
+#ifndef PODCAST_TEST_PATHFUNCS_H
+#define PODCAST_TEST_PATHFUNCS_H
+
+#define PATH_SEPCH '/'
+
+#endif

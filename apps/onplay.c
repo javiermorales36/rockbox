@@ -173,24 +173,26 @@ static int bookmark_menu_callback(int action,
     return action;
 }
 
-static int podcast_mark_played(void)
+static int podcast_set_played(bool played)
 {
     if (!selected_file.path)
         return 0;
 
-    podcasts_set_played(selected_file.path, true);
+    if (!podcasts_set_played(selected_file.path, played))
+        splash(HZ*2, ID2P(LANG_PODCAST_SAVE_FAILED));
+
     onplay_result = ONPLAY_RELOAD_DIR;
     return 1;
 }
 
+static int podcast_mark_played(void)
+{
+    return podcast_set_played(true);
+}
+
 static int podcast_mark_unplayed(void)
 {
-    if (!selected_file.path)
-        return 0;
-
-    podcasts_set_played(selected_file.path, false);
-    onplay_result = ONPLAY_RELOAD_DIR;
-    return 1;
+    return podcast_set_played(false);
 }
 
 static int podcast_status_menu_callback(int action,

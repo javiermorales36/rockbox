@@ -17197,3 +17197,17 @@
     *: "Marcar podcast como no escuchado"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_PODCAST_SAVE_FAILED
+  desc: Podcast status save failure
+  user: core
+  <source>
+    *: "Could not save podcast status"
+  </source>
+  <dest>
+    *: "No se pudo guardar el estado del podcast"
+  </dest>
+  <voice>
+    *: "No se pudo guardar el estado del podcast"
+  </voice>
+</phrase>

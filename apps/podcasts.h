@@ -32,16 +32,13 @@ enum podcast_status podcasts_get_status(const char* path);
 bool podcasts_is_played(const char* path);
 
 /* Mark a podcast file as played or unplayed */
-void podcasts_set_played(const char* path, bool played);
+bool podcasts_set_played(const char* path, bool played);
 bool podcasts_clear_resume(const char* path);
 
 /* Initialize the podcasts module (load state from disk) */
 void podcasts_init(void);
 
 /* Save podcasts state to disk */
-void podcasts_save(void);
-
-/* Mark all files in a folder as played */
-void podcasts_mark_folder_played(const char* folder, bool played);
+bool podcasts_save(void);
 
 #endif /* __PODCASTS_H__ */

@@ -186,11 +186,13 @@ static const char* tree_get_filename(int selected_item, void *data,
             if (status != PODCAST_STATUS_PLAYED)
             {
                 size_t name_len = strlen(name);
-                if (name_len + 3 <= buffer_len)
+                const char *marker = status == PODCAST_STATUS_PARTIAL ?
+                                     "[~] " : "[ ] ";
+                size_t marker_len = 4;
+                if (name_len + marker_len + 1 <= buffer_len)
                 {
-                    memmove(buffer + 2, name, name_len + 1);
-                    buffer[0] = status == PODCAST_STATUS_PARTIAL ? 'o' : '.';
-                    buffer[1] = ' ';
+                    memmove(buffer + marker_len, name, name_len + 1);
+                    memcpy(buffer, marker, marker_len);
                     return buffer;
                 }
             }

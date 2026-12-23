@@ -11,6 +11,7 @@ use strict;
 use Getopt::Long qw(:config pass_through);	# pass_through so not confused by -DTYPE_STUFF
 use IPC::Open2;
 use File::Basename;
+use File::Copy;
 
 my $ROOT=dirname($0) . "/..";
 my $wpsdir;
@@ -182,21 +183,43 @@ sub copybackdrop
 sub copythemefont
 {
     #copy the font specified by the theme
-    my $o = $_[0];
+    my $font = $_[0];
+    $font =~ s/[\r\n]+$//;
+    return if $font eq "-";
 
-    $o =~ s/\.fnt/\.bdf/;
+    my $bdf = $font;
+    $bdf =~ s/\.fnt$/.bdf/;
+    my $source = "$ROOT/fonts/$bdf";
+    if (!-f $source)
+    {
+        warn "Missing theme font source: $source\n";
+        return;
+    }
+
     mkdir "$tempdir/fonts";
-    system("$ROOT/tools/convbdf -f -o \"$tempdir/fonts/$_[0]\" \"$ROOT/fonts/$o\" ");
+    my $status = system("$ROOT/tools/convbdf -f -o \"$tempdir/fonts/$font\" \"$source\"");
+    warn "Failed to build theme font: $font\n" if $status != 0;
 }
 
 sub copythemeicon
 {
     my $i = $_[0];
+    $i =~ s/[\r\n]+$//;
     #copy the icon specified by the theme
-    if ($i ne "-") {
-        my $tempicon = $tempdir . "/" . $i;
-        $tempicon =~ /\/.*icons\/(.*)/i;
-        system("cp $ROOT/icons/$1 $tempicon");
+    return if $i eq "-";
+
+    my ($filename) = $i =~ m{(?:^|/)icons/(.+)$}i;
+    if (!defined $filename)
+    {
+        warn "Invalid theme icon path: $i\n";
+        return;
+    }
+
+    my $source = "$ROOT/icons/$filename";
+    my $destination = "$tempdir/$i";
+    if (!copy($source, $destination))
+    {
+        warn "Failed to copy theme icon $source: $!\n";
     }
 }
 
@@ -421,8 +444,8 @@ open(WPS, "<$wpslist");
 while(<WPS>) {
     my $l = $_;
 
-    # remove CR
-    $l =~ s/\r//g;
+    chomp $l;
+    $l =~ s/\r$//;
     if($l =~ /^ *\#/) {
         # skip comment
         next;
@@ -511,6 +534,7 @@ while(<WPS>) {
         # parse main unit settings
         while(<WPS>) {
             my $l = $_;
+            $l =~ s/[\r\n]+$//;
             if ($l =~ /^ *<\/main>/i) {
                 last;
             }
@@ -580,6 +604,7 @@ while(<WPS>) {
         while(<WPS>) {
             # parse remote settings
             my $l = $_;
+            $l =~ s/[\r\n]+$//;
             if ($l =~ /^ *<\/remote>/i) {
                 last;
             }

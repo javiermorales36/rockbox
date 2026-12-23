@@ -1,0 +1,6 @@
+#ifndef PODCAST_TEST_CONFIG_H
+#define PODCAST_TEST_CONFIG_H
+
+#define SHAREDBSS_ATTR
+
+#endif

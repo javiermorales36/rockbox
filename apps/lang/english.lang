@@ -17341,3 +17341,17 @@
     *: "Mark podcast as unplayed"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_PODCAST_SAVE_FAILED
+  desc: Podcast status save failure
+  user: core
+  <source>
+    *: "Could not save podcast status"
+  </source>
+  <dest>
+    *: "Could not save podcast status"
+  </dest>
+  <voice>
+    *: "Could not save podcast status"
+  </voice>
+</phrase>

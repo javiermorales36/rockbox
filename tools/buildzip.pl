@@ -556,6 +556,7 @@ sub buildzip {
     my @rock_targetdirs = <CATEGORIES>;
     close CATEGORIES;
     foreach my $line (@rock_targetdirs) {
+        $line =~ s/[\r\n]+$//;
         if ($line =~ /([^,]*),(.*)/) {
             my ($plugin, $dir)=($1, $2);
             if($dir  eq 'games' and substr(${plugin}, 0, 4) eq "sgt-") {
